@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAKT ALUMNI Merch Rendelés 2026</title>
+    <style>
+        :root {
+            --primary: #F4F7F3;
+            --accent: #112612;
+            --bg: #112612;
+            --white: #71A979;
+        }
+
+        body {
+            font-family: 'Inter', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--primary);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            color: var(--accent);
+        }
+
+        .card h3 { margin: 10px 0 5px 0; }
+
+        .price-info {
+            margin-bottom: 15px;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        .base-price {
+            text-decoration: line-through;
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .active-prices {
+            font-weight: bold;
+            display: block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px;
+            border-radius: 4px;
+        }
+
+        .card img {
+            width: 100%;
+            aspect-ratio: 1 / 1; 
+            object-fit: cover;   
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #eee;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: auto; 
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .controls-row > * {
+            flex: 1;
+        }
+
+        select, input, button {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.2s;
+        }
+
+        button:hover { opacity: 0.8; }
+
+        .order-section {
+            background: var(--white);
+            padding: 20px;
+            border-radius: 10px;
+            color: var(--accent);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        .export-btn {
+            background-color: #45A22C;
+            margin-top: 20px;
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1em;
+            color: white;
+        }
+
+        .customer-info {
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        input:invalid {
+            border: 2px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>FAKT ALUMNI Merch Rendelés 2026</h1>
+        <p>Add meg az adataidat és válassz támogatási kategóriát!</p>
+    </header>
+
+    <div class="customer-info">
+        <input type="text" id="customerName" placeholder="Megrendelő neve (kötelező)*" required>
+        <input type="email" id="customerEmail" placeholder="E-mail cím (kötelező)*" required>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+
+    <div class="order-section">
+        <h2>Aktuális kosár</h2>
+        <table id="orderTable">
+            <thead>
+                <tr>
+                    <th>Termék (Típus)</th>
+                    <th>Szín</th>
+                    <th>Méret</th>
+                    <th>Db</th>
+                    <th>Ár</th>
+                    <th>Művelet</th>
+                </tr>
+            </thead>
+            <tbody id="orderBody"></tbody>
+        </table>
+        <div style="text-align: right; margin-top: 15px; font-size: 1.2em;">
+            <strong>Összesen: <span id="totalPrice">0</span> HUF</strong>
+        </div>
+        <button class="export-btn" onclick="sendOrderToCloud()">RENDELÉS LEADÁSA</button>
+    </div>
+</div>
+
+<script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxi2k2Yvjxsc7o5T8XMoXTFxiRSju2ztWJj7i7LAB7ZN8G9Tz1JSvRBNqhjkMYB7WLu/exec";
+
+    const products = [
+        { id: 1, name: "Kapucnis pulcsi (hímzett)", price: 6000, colors: ["Forest Green", "Paragon", "Carolina Blue", "Cocoa", "Aquatic", "Black", "White"], sizes: ["S", "M", "L", "XL", "XXL"], images: { "Forest Green": "https://i.ibb.co/7J9RrsjC/forest.png", "Paragon": "https://i.ibb.co/NgLY6KRh/paragon.png", "Carolina Blue": "https://i.ibb.co/GmM5mn0/carolina.png", "Cocoa": "https://i.ibb.co/C3QRNPLt/cocoa.png", "Aquatic": "https://i.ibb.co/7dpMB3s7/aquatic.png", "Black": "https://i.ibb.co/78QqVBG/black.png", "White": "https://i.ibb.co/23Qw5xL8/white.png" } },
+        { id: 2, name: "Környakas pulcsi (hímzett)", price: 5000, colors: ["Forest Green", "Paragon", "Navy", "Cocoa", "Black", "White"], sizes: ["S", "M", "L", "XL", "XXL"], images: { "Forest Green": "https://i.ibb.co/nshtyJpr/k-rnyakas.png", "Paragon": "https://i.ibb.co/jP01V8My/paragon.png", "Navy": "https://i.ibb.co/zVjfRPJk/navy.png", "Cocoa": "https://i.ibb.co/dv77BzQ/cocoa.png", "Black": "https://i.ibb.co/sd13G4T0/black.png", "White": "https://i.ibb.co/Q7ndZmK2/white.png" } },
+        { id: 3, name: "Galléros póló (hímzett)", price: 4550, colors: ["Forest Green", "Black", "White"], sizes: ["S", "M", "L", "XL", "XXL"], images: { "Forest Green": "https://i.ibb.co/Q3xtGk97/forest.png", "Black": "https://i.ibb.co/xTqQkGm/black.png", "White": "https://i.ibb.co/35pQPhqd/white.png" } },
+        { id: 4, name: "Tesipóló", price: 2800, colors: ["Fehér"], sizes: ["XS", "S", "M", "L", "XL", "XXL"], images: { "Fehér": "https://i.ibb.co/tMsrd6Qw/tesi.png" } },
+        { id: 5, name: "Zokni", price: 1225, colors: ["Zöld", "Fehér"], sizes: ["35-38", "39-42", "43-46"], images: { "Zöld": "https://i.ibb.co/zTtzb495/z-ld.png", "Fehér": "https://i.ibb.co/PZMgTNpG/feh-r.png" } },
+        { id: 6, name: "Fekete póló", price: 4000, colors: ["Black"], sizes: ["XS", "S", "M", "L", "XL", "XXL"], images: { "Black": "https://i.ibb.co/vCrp4s7C/fekete.png" } }
+    ];
+
+    let basket = [];
+
+    function initProducts() {
+        const grid = document.getElementById('productGrid');
+        products.forEach(p => {
+            const isSock = p.name === "Zokni";
+            const alumniMult = isSock ? 2.0 : 1.5;
+            const maecenasMult = isSock ? 3.0 : 2.0;
+
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <img src="${p.images[p.colors[0]]}" alt="${p.name}" id="img-${p.id}">
+                <h3>${p.name}</h3>
+                <div class="price-info">
+                    <span class="base-price">Alap ár: ${p.price.toLocaleString()} Ft</span>
+                    <span class="active-prices">
+                        Alumni: ${(p.price * alumniMult).toLocaleString()} Ft<br>
+                        Maecenas: ${(p.price * maecenasMult).toLocaleString()} Ft
+                    </span>
+                </div>
+                <div class="controls">
+                    <select id="priceType-${p.id}">
+                        <option value="ALUMNI">ALUMNI</option>
+                        <option value="MAECENAS">MAECENAS</option>
+                    </select>
+                    <select id="color-${p.id}" onchange="updateProductImage(${p.id})">
+                        ${p.colors.map(c => `<option value="${c}">${c}</option>`).join('')}
+                    </select>
+                    <div class="controls-row">
+                        <select id="size-${p.id}">
+                            ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join('')}
+                        </select>
+                        <input type="number" id="qty-${p.id}" value="1" min="1">
+                    </div>
+                    <button onclick="addToBasket(${p.id})">Kosárba</button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function updateProductImage(productId) {
+        const product = products.find(p => p.id === productId);
+        const color = document.getElementById(`color-${productId}`).value;
+        document.getElementById(`img-${productId}`).src = product.images[color];
+    }
+
+    function validateEmail(email) {
+        return String(email).toLowerCase().match(/^(([^<>()[\]\\.,;:\s@"]+(\.[^<>()[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/);
+    }
+
+    function addToBasket(productId) {
+        const name = document.getElementById('customerName').value.trim();
+        const email = document.getElementById('customerEmail').value.trim();
+        
+        if (!name) { alert("Kérlek, add meg a nevedet!"); return; }
+        if (!email || !validateEmail(email)) { alert("Érvényes e-mail címet adj meg!"); return; }
+
+        const product = products.find(p => p.id === productId);
+        const priceType = document.getElementById(`priceType-${productId}`).value;
+        const color = document.getElementById(`color-${productId}`).value;
+        const size = document.getElementById(`size-${productId}`).value;
+        const qty = parseInt(document.getElementById(`qty-${productId}`).value);
+
+        let multiplier;
+        const isSock = product.name === "Zokni";
+        if (priceType === "ALUMNI") { multiplier = isSock ? 2.0 : 1.5; } 
+        else { multiplier = isSock ? 3.0 : 2.0; }
+
+        const finalPrice = product.price * multiplier * qty;
+
+        basket.push({
+            customer: name,
+            product: `${product.name} (${priceType})`,
+            color,
+            size,
+            quantity: qty,
+            price: finalPrice,
+            note: email // A táblázatban az utolsó oszlopba az email kerül
+        });
+        renderTable();
+    }
+
+    function removeItem(index) {
+        basket.splice(index, 1);
+        renderTable();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById('orderBody');
+        tbody.innerHTML = '';
+        let total = 0;
+        basket.forEach((item, index) => {
+            total += item.price;
+            tbody.innerHTML += `
+                <tr>
+                    <td>${item.product}</td>
+                    <td>${item.color}</td>
+                    <td>${item.size}</td>
+                    <td>${item.quantity} db</td>
+                    <td>${item.price.toLocaleString()} Ft</td>
+                    <td><button style="background:#e74c3c; width:auto; padding:5px 10px;" onclick="removeItem(${index})">X</button></td>
+                </tr>
+            `;
+        });
+        document.getElementById('totalPrice').innerText = total.toLocaleString();
+    }
+
+    async function sendOrderToCloud() {
+        const name = document.getElementById('customerName').value.trim();
+        const email = document.getElementById('customerEmail').value.trim();
+
+        if (basket.length === 0) { alert("Üres a kosár!"); return; }
+        if (!name || !validateEmail(email)) { alert("Kérlek, töltsd ki megfelelően a nevedet és az e-mailedet!"); return; }
+
+        const btn = document.querySelector('.export-btn');
+        btn.disabled = true; btn.innerText = "Küldés...";
+        try {
+            await fetch(WEB_APP_URL, { method: 'POST', body: JSON.stringify(basket), mode: 'no-cors' });
+            alert("Rendelés sikeresen elküldve!");
+            basket = []; 
+            renderTable();
+        } catch (e) { 
+            alert("Hiba történt a küldés során!"); 
+        } finally { 
+            btn.disabled = false; btn.innerText = "RENDELÉS LEADÁSA"; 
+        }
+    }
+
+    initProducts();
+</script>
+</body>
+</html>
